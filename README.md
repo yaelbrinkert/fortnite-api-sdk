@@ -305,6 +305,27 @@ const bundles = await client.bundles.getAll();
 
 ---
 
+### Stats
+
+Player stats by Epic account ID.
+
+```typescript
+// All stats of one player, optionally limited to a time range (Unix timestamps in seconds)
+const stats = await client.stats.getPlayerStats("accountId", {
+  startTime: 1756684800,
+  endTime: 1759190400,
+});
+
+// Several players at once — `stats` (the exact stat keys) is required
+const bulk = await client.stats.getBulkStats(["id1", "id2"], {
+  stats: ["br_kills_keyboardmouse_m0_playlist_defaultsolo"],
+});
+```
+
+Private or unknown accounts are left out of the bulk result instead of failing the call.
+
+---
+
 ### Weapons
 
 Comprehensive weapon data including stats and metadata.
@@ -744,6 +765,11 @@ MIT
 ---
 
 ## 🆕 Changelog
+
+### v9.3.0 (2026-09-30)
+- 🐛 **`stats.getBulkStats()` requires `options.stats`.** It was optional in the SDK, but the API
+  has always rejected a bulk request without stat keys (400). Missing or empty `stats` /
+  `accountIds` now throw before any request is sent.
 
 ### v9.2.0 (2026-09-27)
 - 🐛 **News now returns the live lobby news.** `/api/v1/news*` used to return Epic's legacy CMS

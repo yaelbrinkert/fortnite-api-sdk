@@ -50,18 +50,28 @@ export class StatsResource {
 
   /**
    * Get bulk stats for multiple players
-   * @param accountIds - Array of account IDs (max 100)
-   * @param options - Query options
+   * @param accountIds - Array of account IDs (at least one)
+   * @param options - `stats` is required: the exact stat keys to fetch. Bulk cannot return
+   *   every stat; use getPlayerStats() for a full listing or a startTime/endTime range.
    * @param fortniteToken - Optional user Fortnite token
-   * @returns Array of player statistics
+   * @returns Array of player statistics. Private or unknown accounts are omitted, not errors.
    */
   async getBulkStats(
     accountIds: string[],
-    options?: {
-      stats?: string[];
+    options: {
+      stats: string[];
     },
     fortniteToken?: string
   ): Promise<BulkStatsResponse[]> {
+    if (!accountIds?.length) {
+      throw new Error("getBulkStats: accountIds must contain at least one account ID");
+    }
+    if (!options?.stats?.length) {
+      throw new Error(
+        "getBulkStats: options.stats is required — a non-empty array of stat keys, e.g. [\"br_kills_keyboardmouse_m0_playlist_defaultsolo\"]"
+      );
+    }
+
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -71,10 +81,8 @@ export class StatsResource {
 
     const body: BulkStatsRequest = {
       accountIds,
+      stats: options.stats,
     };
-    if (options?.stats) {
-      body.stats = options.stats;
-    }
 
     return this.client.request<BulkStatsResponse[]>(
       "/stats/bulk",

@@ -615,7 +615,7 @@ export interface PlayerStats {
 
 export interface BulkStatsRequest {
   accountIds: string[];
-  stats?: string[];
+  stats: string[];
 }
 
 export interface BulkStatsResponse {
