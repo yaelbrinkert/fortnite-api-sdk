@@ -319,10 +319,14 @@ const stats = await client.stats.getPlayerStats("accountId", {
 // Several players at once — `stats` (the exact stat keys) is required
 const bulk = await client.stats.getBulkStats(["id1", "id2"], {
   stats: ["br_kills_keyboardmouse_m0_playlist_defaultsolo"],
+  startTime: 1756684800, // optional, same meaning as in getPlayerStats()
+  endTime: 1759190400,
 });
 ```
 
 Private or unknown accounts are left out of the bulk result instead of failing the call.
+A stat key that does not exist fails the whole bulk request (400 `stat_not_found`) — not every
+stat exists for every mode (e.g. `placetop10` exists for solo but not for duo).
 
 ---
 
@@ -770,6 +774,7 @@ MIT
 - 🐛 **`stats.getBulkStats()` requires `options.stats`.** It was optional in the SDK, but the API
   has always rejected a bulk request without stat keys (400). Missing or empty `stats` /
   `accountIds` now throw before any request is sent.
+- ✨ `stats.getBulkStats()` takes `startTime` / `endTime` (Unix seconds), like `getPlayerStats()`.
 
 ### v9.2.0 (2026-09-27)
 - 🐛 **News now returns the live lobby news.** `/api/v1/news*` used to return Epic's legacy CMS

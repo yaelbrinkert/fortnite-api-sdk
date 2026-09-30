@@ -51,8 +51,10 @@ export class StatsResource {
   /**
    * Get bulk stats for multiple players
    * @param accountIds - Array of account IDs (at least one)
-   * @param options - `stats` is required: the exact stat keys to fetch. Bulk cannot return
-   *   every stat; use getPlayerStats() for a full listing or a startTime/endTime range.
+   * @param options - `stats` is required: the exact stat keys to fetch (bulk cannot return
+   *   every stat; use getPlayerStats() for a full listing). One key that does not exist fails
+   *   the whole request with 400 stat_not_found. `startTime`/`endTime` limit the stats to a
+   *   period, exactly like getPlayerStats().
    * @param fortniteToken - Optional user Fortnite token
    * @returns Array of player statistics. Private or unknown accounts are omitted, not errors.
    */
@@ -60,6 +62,10 @@ export class StatsResource {
     accountIds: string[],
     options: {
       stats: string[];
+      /** Unix timestamp in seconds (e.g. 1773900001). NOT an ISO date string. */
+      startTime?: string | number;
+      /** Unix timestamp in seconds (e.g. 1782950340). NOT an ISO date string. */
+      endTime?: string | number;
     },
     fortniteToken?: string
   ): Promise<BulkStatsResponse[]> {
@@ -83,6 +89,8 @@ export class StatsResource {
       accountIds,
       stats: options.stats,
     };
+    if (options.startTime !== undefined) body.startTime = Number(options.startTime);
+    if (options.endTime !== undefined) body.endTime = Number(options.endTime);
 
     return this.client.request<BulkStatsResponse[]>(
       "/stats/bulk",

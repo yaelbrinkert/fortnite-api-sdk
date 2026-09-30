@@ -616,10 +616,16 @@ export interface PlayerStats {
 export interface BulkStatsRequest {
   accountIds: string[];
   stats: string[];
+  /** Unix timestamp in seconds */
+  startTime?: number;
+  /** Unix timestamp in seconds */
+  endTime?: number;
 }
 
 export interface BulkStatsResponse {
   accountId: string;
+  startTime: number;
+  endTime: number;
   stats: {
     [key: string]: any;
   };
