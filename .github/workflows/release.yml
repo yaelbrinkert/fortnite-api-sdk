@@ -70,7 +70,9 @@ jobs:
       # `workflow_dispatch` a genuine credential test before a release is needed.
       - name: Verify npm credentials
         run: |
-          echo "authenticated as: $(npm whoami)"
+          # `echo "$(npm whoami)"` used to pass with a dead token (the 2026-12-06 dry run printed E401 and went green).
+          user=$(npm whoami) || { echo "::error::NPM_TOKEN is missing, expired or lacks the scope: npm whoami answered 401. Renew it (npmjs.com → Access Tokens, automation/granular, scoped to @yaelouuu/fortnite-api) and store it as the repo secret NPM_TOKEN."; exit 1; }
+          echo "authenticated as: $user"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
