@@ -100,9 +100,11 @@ jobs:
         run: |
           PKG=$(node -p "require('./package.json').version")
           NAME=$(node -p "require('./package.json').name")
-          for i in 1 2 3 4 5; do
-            sleep 5
-            if [ "$(npm view "$NAME@$PKG" version 2>/dev/null)" = "$PKG" ]; then
+          # A new version took ~6.5 minutes to show on the registry on 2026-12-06 (9.4.0): 25 seconds of retries turned
+          # a good publish red. Wait up to 15 minutes.
+          for i in $(seq 1 60); do
+            sleep 15
+            if [ "$(npm view "$NAME@$PKG" version --prefer-online 2>/dev/null)" = "$PKG" ]; then
               echo "$NAME@$PKG is live."
               exit 0
             fi
