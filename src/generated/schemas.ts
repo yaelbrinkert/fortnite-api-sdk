@@ -342,7 +342,7 @@ export interface EventSessionDto {
   loadingScreen?: string | null;
   matchedEventId?: string | null;
   matchedRegion?: string | null;
-  allRegions?: string[] | null;
+  allRegions?: Record<string, EpicEventDto> | null;
   matchedEvent?: EpicEventDto;
 }
 
