@@ -1,13 +1,16 @@
 {
   "name": "@yaelouuu/fortnite-api",
-  "version": "9.3.0",
-  "description": "SDK for Fortnite API - api-fortnite.com - Author : Yael Brinkert",
+  "version": "9.4.0",
+  "description": "SDK for Fortnite API - api-fortnite.com - every public route, generated from the API's OpenAPI document - Author : Yael Brinkert",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
+    "generate": "node codegen/generate.mjs",
     "build": "tsc",
+    "test": "tsc && node --test tests/*.test.js",
+    "drift": "node codegen/drift.mjs",
     "prepublishOnly": "npm run build",
-    "postpublish": "node scripts/notify-discord.js"
+    "postpublish": "node codegen/postpublish.mjs"
   },
   "keywords": [
     "fortnite",

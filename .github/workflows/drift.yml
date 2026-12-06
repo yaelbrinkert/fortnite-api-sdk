@@ -1,0 +1,28 @@
+name: Drift check (SDK + docs vs live API)
+
+# The SDK's client.endpoints and the docs reference page (sdk.api-fortnite.com/reference.md) are generated from the
+# API's public OpenAPI document. This fails when the live API has a route either of them lacks, or when the SDK
+# still lists a route the API dropped. Fix: `npm run generate -- --fetch --docs ../fortnite-documentation-sdk/docs`,
+# commit both repos, release the SDK (bump + tag) and the docs.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "codegen/**"
+      - "src/generated/**"
+      - ".github/workflows/drift.yml"
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compare the live API with the SDK and the docs
+        run: node codegen/drift.mjs

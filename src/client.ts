@@ -22,10 +22,20 @@ import { MapResource } from "./resources/map";
 import { PlaylistsResource } from "./resources/playlists";
 import { SpritesResource } from "./resources/sprites";
 import { PowerRankingsResource } from "./resources/powerrankings";
+import { Endpoints } from "./generated/endpoints";
 
 export interface ClientOptions {
   apiKey: string;
   baseUrl?: string;
+}
+
+/** Per-call options of the generated `client.endpoints` methods. */
+export interface RequestOptions {
+  /** A player's Fortnite token, sent as `x-fortnite-token` (routes that act for a player need it). */
+  fortniteToken?: string;
+  /** Extra headers for this call. */
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
 }
 
 export class FortniteAPI {
@@ -57,6 +67,12 @@ export class FortniteAPI {
   public sprites: SpritesResource;
   public powerRankings: PowerRankingsResource;
 
+  /**
+   * Every route of the public API, one method each, generated from the API's OpenAPI document
+   * (`ROUTES` lists them). The resources above stay the hand-written way in; both call the same API.
+   */
+  public endpoints: Endpoints;
+
   constructor(options: ClientOptions) {
     this.apiKey = options.apiKey;
     this.baseUrl = options.baseUrl || "https://prod.api-fortnite.com/api";
@@ -86,6 +102,77 @@ export class FortniteAPI {
     this.playlists = new PlaylistsResource(this);
     this.sprites = new SpritesResource(this);
     this.powerRankings = new PowerRankingsResource(this);
+    this.endpoints = new Endpoints(this);
+  }
+
+  /**
+   * The call behind every `client.endpoints` method: fills the path, adds the query, sends JSON or a file,
+   * and reads JSON, text or bytes back depending on what the route answers.
+   * @internal
+   */
+  async send<T>(
+    method: string,
+    template: string,
+    queryNames: string[],
+    args: Record<string, any> | undefined,
+    options: RequestOptions = {}
+  ): Promise<T> {
+    const a = args || {};
+    const path = template.replace(/\{(\w+)\}/g, (_, key: string) => {
+      const v = a[key];
+      if (v === undefined || v === null || v === "") {
+        throw new FortniteAPIError(`Missing path parameter "${key}" for ${method} ${template}`, 0);
+      }
+      return encodeURIComponent(String(v));
+    });
+    const query = new URLSearchParams();
+    for (const key of queryNames) {
+      const v = a[key];
+      if (v === undefined || v === null) continue;
+      if (Array.isArray(v)) v.forEach((x) => query.append(key, String(x)));
+      else query.append(key, String(v));
+    }
+    // baseUrl ends at /api (https://prod.api-fortnite.com/api); the routes carry their full path.
+    const origin = this.baseUrl.replace(/\/+$/, "").replace(/\/api$/, "");
+    const url = origin + path + (query.toString() ? `?${query}` : "");
+
+    const headers: Record<string, string> = { "x-api-key": this.apiKey };
+    if (options.fortniteToken) headers["x-fortnite-token"] = options.fortniteToken;
+    let body: any;
+    if (a.file !== undefined) {
+      const form = new FormData();
+      form.append("file", a.file);
+      body = form;
+    } else if (a.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(a.body);
+    }
+
+    const response = await fetch(url, {
+      method,
+      headers: { ...headers, ...options.headers },
+      body,
+      signal: options.signal,
+    });
+
+    if (!response.ok) {
+      let errorData: any;
+      try {
+        errorData = await response.json();
+      } catch {
+        errorData = { error: "Request failed" };
+      }
+      throw new FortniteAPIError(
+        errorData.error || errorData.detail || errorData.title || `Request failed with status ${response.status}`,
+        response.status,
+        errorData
+      );
+    }
+    if (response.status === 204) return undefined as T;
+    const type = response.headers.get("content-type") || "";
+    if (type.includes("json")) return (await response.json()) as T;
+    if (type.startsWith("text/")) return (await response.text()) as unknown as T;
+    return (await response.arrayBuffer()) as unknown as T;
   }
 
   /**

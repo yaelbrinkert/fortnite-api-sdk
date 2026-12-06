@@ -1,0 +1,173 @@
+{
+ "exports": [
+  "FortniteAPI",
+  "FortniteAPIError"
+ ],
+ "resources": {
+  "account": [
+   "getBulk",
+   "getBulkExternalDisplayNames",
+   "getBulkExternalIds",
+   "getByDisplayName",
+   "getByExternalDisplayName",
+   "getById",
+   "getDisplayNames",
+   "getEpicIdSdkAccounts",
+   "getExternalAuth",
+   "getExternalAuths"
+  ],
+  "battlepass": [
+   "getBattlePass"
+  ],
+  "bundles": [
+   "getBundlesShop",
+   "getBundlesTournament"
+  ],
+  "calendar": [
+   "getCurrentSeason"
+  ],
+  "cosmetics": [
+   "getAll",
+   "getById",
+   "getNew",
+   "search"
+  ],
+  "crew": [
+   "getCurrent",
+   "getHistory"
+  ],
+  "events": [
+   "getLeaderboard",
+   "getPlayerEventHistory",
+   "getPlayerLeaderboard",
+   "getPlayerTokens",
+   "getPlayerWindowStanding"
+  ],
+  "fn": [
+   "checkEntitlement",
+   "checkVersion",
+   "getBRInventory",
+   "getEnabledFeatures",
+   "getKeychain",
+   "getPrivacySettings",
+   "getReceipts",
+   "requestEntitlement",
+   "updatePrivacySettings"
+  ],
+  "friends": [
+   "getBlocklist",
+   "getFriendsList",
+   "getFriendshipInfo",
+   "getIncomingRequests",
+   "getMutualFriends",
+   "getOutgoingRequests",
+   "getSuggestedFriends",
+   "getSummary"
+  ],
+  "map": [
+   "getCurrent",
+   "getHistory",
+   "getImage"
+  ],
+  "news": [
+   "getAllNews",
+   "getBRNews",
+   "getCreativeNews",
+   "getFestivalNews",
+   "getNotices",
+   "getSTWNews",
+   "query"
+  ],
+  "oauth": [
+   "completeOauth",
+   "exchangeCode",
+   "getAuthorizeUrl",
+   "getToken",
+   "linkAccount",
+   "refreshDevice",
+   "refreshToken"
+  ],
+  "parsing": [
+   "buildFormData",
+   "parseReplay",
+   "parseReplayBroadcast",
+   "parseReplayLobby",
+   "parseReplayLoot",
+   "parseReplayMap",
+   "parseReplayStats",
+   "parseReplayTimeline",
+   "parseReplayZones"
+  ],
+  "playlists": [
+   "getActive",
+   "getAll",
+   "getById"
+  ],
+  "powerRankings": [
+   "getFromArchive",
+   "getLeaderboard",
+   "getPlayer",
+   "search"
+  ],
+  "profiles": [
+   "getBulkTrackProgress",
+   "getGameLeaderboard",
+   "getLevel",
+   "getProgress",
+   "getRanked",
+   "getTracks"
+  ],
+  "quests": [
+   "getQuests"
+  ],
+  "replays": [
+   "download",
+   "getMetadata",
+   "parse",
+   "parseBroadcast",
+   "parseLobby",
+   "parseLoot",
+   "parseMap",
+   "parseStats",
+   "parseTimeline",
+   "parseZones"
+  ],
+  "shop": [
+   "getCurrent"
+  ],
+  "sprites": [
+   "getBoons",
+   "getSprite",
+   "getSprites"
+  ],
+  "stats": [
+   "getBulkStats",
+   "getLeaderboard",
+   "getPlayerStats"
+  ],
+  "tournaments": [
+   "checkEligibility",
+   "checkEventEligibility",
+   "download",
+   "getCashPrize",
+   "getCashPrizes",
+   "getCurrent",
+   "getEventStats",
+   "getGlobal",
+   "getLeaderboard",
+   "getLeaderboardV2",
+   "getPast",
+   "getPlayerMatches",
+   "getPlayerSession",
+   "getPlayerWindowMatches",
+   "getSessions",
+   "getTeamEventStats",
+   "getTracker"
+  ],
+  "weapons": [
+   "getAvailablePatches",
+   "getRarityDefinitions",
+   "getWeapons"
+  ]
+ }
+}

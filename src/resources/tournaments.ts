@@ -461,6 +461,11 @@ export class TournamentsResource {
     );
   }
 
+  /**
+   * @deprecated `POST /api/v2/events/leaderboard` is no longer part of the API. Use
+   * `client.endpoints.eventsV2.getWindowsLeaderboard({ eventId, eventWindowId })` for a window's leaderboard, or
+   * `client.tournaments.getLeaderboard(...)`.
+   */
   async getLeaderboardV2(
     params: {
       eventId: string;

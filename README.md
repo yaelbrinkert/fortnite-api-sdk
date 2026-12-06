@@ -1,6 +1,6 @@
 # Fortnite API SDK
 
-Official JavaScript/TypeScript SDK for the Fortnite API by Royal Arena.
+Official JavaScript/TypeScript SDK for the Fortnite API ([api-fortnite.com](https://api-fortnite.com)).
 
 ## Installation
 
@@ -37,9 +37,39 @@ const leaderboard = await client.tournaments.getLeaderboard({
 - ✅ Full TypeScript support with comprehensive type definitions
 - ✅ Promise-based async/await API
 - ✅ Automatic error handling with detailed error messages
-- ✅ Support for all Fortnite API endpoints
+- ✅ Every route of the public API: `client.endpoints`, generated from the API's own OpenAPI document
 - ✅ Built-in OAuth flow helpers
-- ✅ Tree-shakeable for optimal bundle size
+
+## Every endpoint: `client.endpoints`
+
+`client.endpoints` has one method per route of the public API (198 routes in 9.4.0), generated from the
+API's OpenAPI document, with its parameters, request body and (where the API describes it) response type.
+The hand-written resources below (`client.shop`, `client.tournaments`, …) are unchanged and call the same API.
+
+```typescript
+import { FortniteAPI, ROUTES } from "@yaelouuu/fortnite-api";
+
+const client = new FortniteAPI({ apiKey: "your-api-key-here" });
+
+const shop = await client.endpoints.shop.get({ lang: "fr" });          // GET /api/v1/shop
+const island = await client.endpoints.islands.getByCode({ code: "1234-5678-9012" }); // GET /api/v1/islands/{code}
+const chests = await client.endpoints.mapObjects.getChests();          // GET /api/v2/map/objects/chests (Custom)
+const stats = await client.endpoints.replays.getParseStats({ matchId: "MATCH_ID" }); // 1 credit
+
+// Routes that act for a player take their Fortnite token as an option:
+const session = await client.endpoints.tournaments.getPlayerSession(
+  { accountId: "ACCOUNT_ID" },
+  { fortniteToken: "PLAYER_TOKEN" },
+);
+
+// Every route, with its plans and credit cost:
+for (const r of ROUTES) console.log(r.method, r.path, `client.endpoints.${r.resource}.${r.name}()`, r.plans);
+```
+
+Method names are the HTTP verb followed by the path (`GET /api/v1/shop/3d/access` → `shop.get3dAccess()`).
+Each method's comment carries the route, the plans allowed to call it and its credit cost; the complete list is
+in the [endpoint reference](https://sdk.api-fortnite.com/#/reference). Response types are under `Schemas`
+(`import { Schemas } from "@yaelouuu/fortnite-api"`).
 
 ---
 
@@ -78,35 +108,17 @@ const leaderboard = await client.tournaments.getLeaderboard({
 });
 ```
 
-#### Get Tournament Leaderboard (V2) - **NEW**
-Enhanced leaderboard endpoint with POST body for bulk team queries:
+#### Get a Window Leaderboard (v2)
 
 ```typescript
-// Solo tournament - query multiple players
-const leaderboard = await client.tournaments.getLeaderboardV2(
-  {
-    eventId: "epicgames_S37_BlitzCupsAllPlatforms_BR",
-    eventWindowId: "S37_BlitzCupsAllPlatforms_Event1_BR",
-  },
-  [
-    ["accountId1"],
-    ["accountId2"],
-    ["accountId3"],
-  ]
-);
-
-// Duo tournament
-const duoLeaderboard = await client.tournaments.getLeaderboardV2(
-  {
-    eventId: "epicgames_S37_DuoCup_BR",
-    eventWindowId: "S37_DuoCup_Event1_BR",
-  },
-  [
-    ["player1Id", "player2Id"],
-    ["player3Id", "player4Id"],
-  ]
-);
+const leaderboard = await client.endpoints.eventsV2.getWindowsLeaderboard({
+  eventId: "epicgames_S37_BlitzCupsAllPlatforms_BR",
+  eventWindowId: "S37_BlitzCupsAllPlatforms_Event1_BR",
+});
 ```
+
+`client.tournaments.getLeaderboardV2()` is deprecated: the `POST /api/v2/events/leaderboard` route it calls is no
+longer part of the API.
 
 #### Tournament Tracker
 Track player participation history. Returns human-readable event names plus the official window `beginTime` / `endTime`:
@@ -746,7 +758,7 @@ try {
 } catch (error) {
   if (error instanceof FortniteAPIError) {
     console.error(`API Error: ${error.message}`);
-    console.error(`Status Code: ${error.statusCode}`);
+    console.error(`Status Code: ${error.status}`);
     console.error(`Details:`, error.data);
   }
 }
@@ -758,6 +770,7 @@ try {
 
 - **Full API Documentation (Swagger)**: https://documentation.api-fortnite.com/documentation
 - **SDK Documentation**: https://sdk.api-fortnite.com/
+- **Every endpoint (generated reference)**: https://sdk.api-fortnite.com/#/reference
 - **Support**: https://api-fortnite.com
 
 ---
@@ -769,6 +782,16 @@ MIT
 ---
 
 ## 🆕 Changelog
+
+### v9.4.0 (2026-12-06)
+- ✨ **`client.endpoints`: every route of the public API**, one method each (198 routes), generated from the
+  API's OpenAPI document by `codegen/generate.mjs`, with typed parameters, bodies and responses (`Schemas`).
+  New routes include the 3D shop, cosmetic media, map objects, islands, AES, custom matches, identity,
+  observer sessions, `/replays/{matchId}/parse/tracks` and treasure.
+- ✨ `ROUTES`: the list of routes this version was generated from, with plans and credit costs.
+- ⚠️ `tournaments.getLeaderboardV2()` deprecated: its route was removed from the API.
+- 🐛 README: `FortniteAPIError` exposes `status` (not `statusCode`).
+- Nothing removed or renamed: every 9.3.0 method works as before.
 
 ### v9.3.0 (2026-09-30)
 - 🐛 **`stats.getBulkStats()` requires `options.stats`.** It was optional in the SDK, but the API

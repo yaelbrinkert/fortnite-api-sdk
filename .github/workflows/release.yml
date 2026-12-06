@@ -48,6 +48,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Test
+        run: npm test
+
       # A tag that disagrees with package.json means someone forgot the bump.
       # Publishing anyway would put the wrong version on the registry, and npm
       # versions are immutable — so stop here instead.
